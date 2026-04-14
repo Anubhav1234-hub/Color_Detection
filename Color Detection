@@ -1,0 +1,27 @@
+1.What is OpenCV?
+
+OpenCV is an open-source library used for:
+
+Image processing
+Video analysis
+Computer vision tasks
+AI-based vision applications
+
+2. Languages & Platforms
+
+OpenCV supports:
+
+Python (most popular ✅)
+C++
+Java
+
+Works on:
+
+Windows, Linux, macOS
+Android, iOS
+3. Installation (Python)
+pip install opencv-python
+
+Optional (extra modules):
+
+pip install opencv-contrib-python
