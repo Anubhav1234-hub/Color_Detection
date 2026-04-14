@@ -1,0 +1,48 @@
+import numpy as np
+import cv2
+
+web = cv2.VideoCapture(0)
+
+while True:
+    ret, img = web.read()
+    if not ret:
+        break
+
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+
+    # Correct red color range (two ranges needed)
+    red_lower1 = np.array([0, 120, 70], np.uint8)
+    red_upper1 = np.array([10, 255, 255], np.uint8)
+
+    red_lower2 = np.array([170, 120, 70], np.uint8)
+    red_upper2 = np.array([180, 255, 255], np.uint8)
+
+    mask1 = cv2.inRange(hsv, red_lower1, red_upper1)
+    mask2 = cv2.inRange(hsv, red_lower2, red_upper2)
+
+    redM = mask1 + mask2
+
+    kernel = np.ones((5, 5), np.uint8)
+    redM = cv2.dilate(redM, kernel)
+
+    contours, _ = cv2.findContours(redM, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+
+    for cont in contours:
+        area = cv2.contourArea(cont)
+
+        if area > 300:
+            x, y, w, h = cv2.boundingRect(cont)
+            cv2.rectangle(img, (x, y), (x+w, y+h), (0, 0, 255), 2)
+            cv2.putText(img, 'Red Color', (x, y),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.0,
+                        (0, 0, 255), 2)
+
+    cv2.imshow("Red Color Detection", img)
+
+    # IMPORTANT: use 1 instead of 0
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+# Proper release
+web.release()
+cv2.destroyAllWindows()
